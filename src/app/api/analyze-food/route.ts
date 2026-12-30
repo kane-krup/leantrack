@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const imageBase64: string | undefined = body?.image;
     const mimeType: string = body?.mimeType || "image/jpeg";
+    const hint: string = typeof body?.hint === "string" ? body.hint.trim() : "";
 
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return NextResponse.json(
@@ -82,7 +83,9 @@ export async function POST(req: NextRequest) {
           role: "user",
           parts: [
             {
-              text: "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน โซเดียม และน้ำตาล จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
+              text: hint
+                ? `คำอธิบายเพิ่มเติมจากผู้ใช้: "${hint}" — ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน โซเดียม และน้ำตาล จากรูปอาหารนี้โดยอ้างอิงคำอธิบายนี้ด้วย และตอบกลับเป็น JSON เท่านั้น`
+                : "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน โซเดียม และน้ำตาล จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
             },
             {
               inline_data: {
