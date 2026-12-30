@@ -133,6 +133,7 @@ export default function TodayPage() {
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [scanHint, setScanHint] = useState("");
   const [scanResult, setScanResult] = useState<{
     name: string;
     calories: string;
@@ -277,7 +278,7 @@ export default function TodayPage() {
       const res = await fetch("/api/analyze-food", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl, mimeType }),
+        body: JSON.stringify({ image: dataUrl, mimeType, hint: scanHint.trim() }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -566,13 +567,23 @@ export default function TodayPage() {
 
       {/* Modal: AI Scan Popup */}
       {scanOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4">
-          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-[22px] bg-white p-5 shadow-xl sm:rounded-[20px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[20px] bg-white p-5 shadow-xl">
             <div className="mb-3.5 flex items-center justify-between">
               <h3 className="text-[15px] font-bold">สแกนอาหาร AI</h3>
               <button type="button" onClick={() => setScanOpen(false)} className="rounded-lg p-1.5 text-[#8a9490] hover:bg-[#f1f4f2]">
                 <X className="h-4 w-4" />
               </button>
+            </div>
+
+            <div className="mb-3">
+              <input
+                type="text"
+                value={scanHint}
+                onChange={(e) => setScanHint(e.target.value)}
+                placeholder="อธิบายเพิ่มเติมให้ AI (ไม่บังคับ) เช่น ไก่ทอดไม่หนัง / ไม่ซดน้ำซุป"
+                className="w-full rounded-xl border border-[#e4e9e6] bg-[#f9faf9] px-3 py-2 text-[12.5px] outline-none focus:border-[#16a36c] focus:bg-white"
+              />
             </div>
 
             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFileInput} className="hidden" />
@@ -645,8 +656,8 @@ export default function TodayPage() {
 
       {/* Modal: Quick Add / Edit */}
       {quickOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-[22px] bg-white p-5 shadow-xl sm:rounded-[20px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[20px] bg-white p-5 shadow-xl">
             <div className="mb-3.5 flex items-center justify-between">
               <h3 className="text-[15px] font-bold">{editingMeal ? "แก้ไขรายการอาหาร" : "เพิ่มรายการอาหาร"}</h3>
               <button type="button" onClick={() => setQuickOpen(false)} className="rounded-lg p-1.5 text-[#8a9490] hover:bg-[#f1f4f2]">
@@ -675,8 +686,8 @@ export default function TodayPage() {
 
       {/* Modal: Goals */}
       {goalsOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4">
-          <div className="w-full max-w-md rounded-t-[22px] bg-white p-5 shadow-xl sm:rounded-[20px]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[20px] bg-white p-5 shadow-xl">
             <div className="mb-3.5 flex items-center justify-between">
               <h3 className="text-[15px] font-bold">ตั้งค่าเป้าหมายรายวัน</h3>
               <button type="button" onClick={() => setGoalsOpen(false)} className="rounded-lg p-1.5 text-[#8a9490] hover:bg-[#f1f4f2]">
