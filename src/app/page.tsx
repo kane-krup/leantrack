@@ -269,8 +269,10 @@ export default function TodayPage() {
     await deleteMealLog(id);
   }
 
-  async function analyzeDataUrl(dataUrl: string, mimeType: string) {
-    setScanPreview(dataUrl);
+  const [scanMimeType, setScanMimeType] = useState("image/jpeg");
+
+  async function runAnalyze() {
+    if (!scanPreview) return;
     setScanning(true);
     setScanError(null);
     setScanResult(null);
@@ -278,7 +280,7 @@ export default function TodayPage() {
       const res = await fetch("/api/analyze-food", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl, mimeType, hint: scanHint.trim() }),
+        body: JSON.stringify({ image: scanPreview, mimeType: scanMimeType, hint: scanHint.trim() }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -300,12 +302,19 @@ export default function TodayPage() {
     }
   }
 
+  function stageImage(dataUrl: string, mimeType: string) {
+    setScanPreview(dataUrl);
+    setScanMimeType(mimeType);
+    setScanError(null);
+    setScanResult(null);
+  }
+
   function handleFileInput(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
     const reader = new FileReader();
-    reader.onload = () => analyzeDataUrl(reader.result as string, file.type || "image/jpeg");
+    reader.onload = () => stageImage(reader.result as string, file.type || "image/jpeg");
     reader.readAsDataURL(file);
   }
 
@@ -315,7 +324,7 @@ export default function TodayPage() {
     const file = e.dataTransfer?.files?.[0];
     if (file && file.type.startsWith("image/")) {
       const reader = new FileReader();
-      reader.onload = () => analyzeDataUrl(reader.result as string, file.type || "image/jpeg");
+      reader.onload = () => stageImage(reader.result as string, file.type || "image/jpeg");
       reader.readAsDataURL(file);
       return;
     }
@@ -325,7 +334,7 @@ export default function TodayPage() {
       const match = html.match(/src=["']([^"']+)["']/i);
       if (match) url = match[1];
     }
-    if (url) analyzeDataUrl(url, "image/jpeg");
+    if (url) stageImage(url, "image/jpeg");
   }
 
   async function handleSaveScan(e: React.FormEvent) {
@@ -576,16 +585,6 @@ export default function TodayPage() {
               </button>
             </div>
 
-            <div className="mb-3">
-              <input
-                type="text"
-                value={scanHint}
-                onChange={(e) => setScanHint(e.target.value)}
-                placeholder="อธิบายเพิ่มเติมให้ AI (ไม่บังคับ) เช่น ไก่ทอดไม่หนัง / ไม่ซดน้ำซุป"
-                className="w-full rounded-xl border border-[#e4e9e6] bg-[#f9faf9] px-3 py-2 text-[12.5px] outline-none focus:border-[#16a36c] focus:bg-white"
-              />
-            </div>
-
             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFileInput} className="hidden" />
             <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileInput} className="hidden" />
 
@@ -623,7 +622,27 @@ export default function TodayPage() {
                     </div>
                   )}
                 </div>
-                <button type="button" onClick={() => { setScanPreview(null); setScanResult(null); setScanError(null); }} className="text-xs font-semibold text-[#8a9490] hover:text-[#111614]">
+
+                {!scanResult && !scanning && (
+                  <div className="space-y-2.5">
+                    <input
+                      type="text"
+                      value={scanHint}
+                      onChange={(e) => setScanHint(e.target.value)}
+                      placeholder="อธิบายเพิ่มเติมให้ AI (ไม่บังคับ) เช่น ไก่ทอดไม่หนัง / ไม่ซดน้ำซุป"
+                      className="w-full rounded-xl border border-[#e4e9e6] bg-[#f9faf9] px-3 py-2.5 text-[13px] outline-none focus:border-[#16a36c] focus:bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={runAnalyze}
+                      className="w-full rounded-xl bg-[#16a36c] py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(22,163,108,0.22)] transition hover:bg-[#128b5b]"
+                    >
+                      วิเคราะห์ด้วย AI
+                    </button>
+                  </div>
+                )}
+
+                <button type="button" onClick={() => { setScanPreview(null); setScanResult(null); setScanError(null); setScanHint(""); }} className="text-xs font-semibold text-[#8a9490] hover:text-[#111614]">
                   เปลี่ยนรูป
                 </button>
               </div>
