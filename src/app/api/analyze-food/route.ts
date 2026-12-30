@@ -49,12 +49,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ตัด prefix data:image/...;base64, ออกหากมีติดมา
-    const cleanBase64 = imageBase64.includes(",")
-      ? imageBase64.split(",")[1]
-      : imageBase64;
+    let cleanBase64 = imageBase64;
+    let resolvedMimeType = mimeType;
 
-    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+    // รองรับกรณีลากรูปมาจากเว็บอื่น (ส่งเป็น https:// URL)
+    if (imageBase64.startsWith("http://") || imageBase64.startsWith("https://")) {
+      const imgRes = await fetch(imageBase64);
+      if (!imgRes.ok) {
+        return NextResponse.json(
+          { error: "IMAGE_FETCH_FAILED", message: "ไม่สามารถดึงรูปภาพจากลิงก์นี้ได้ กรุณาบันทึกรูปแล้วอัปโหลดแทน" },
+          { status: 400 }
+        );
+      }
+      resolvedMimeType = imgRes.headers.get("content-type") || "image/jpeg";
+      const arrayBuf = await imgRes.arrayBuffer();
+      cleanBase64 = Buffer.from(arrayBuf).toString("base64");
+    } else if (imageBase64.includes(",")) {
+      cleanBase64 = imageBase64.split(",")[1];
+    }
+
+    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(
       apiKey
     )}`;
 
@@ -70,11 +84,11 @@ export async function POST(req: NextRequest) {
             role: "user",
             parts: [
               {
-                text: "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน และโซเดียม จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
+                text: "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน โซเดียม และน้ำตาล จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
               },
               {
                 inline_data: {
-                  mime_type: mimeType,
+                  mime_type: resolvedMimeType,
                   data: cleanBase64,
                 },
               },
