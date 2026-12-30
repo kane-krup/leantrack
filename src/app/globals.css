@@ -6,13 +6,24 @@
 
 html,
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #f5f7f6;
+  color: #111614;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Safe area padding for mobile bottom navigation */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.ring-anim {
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge-glow {
+  filter: drop-shadow(0 4px 10px rgba(22, 163, 108, 0.28));
+}
+
+.tap-bounce:active {
+  transform: scale(0.97);
 }

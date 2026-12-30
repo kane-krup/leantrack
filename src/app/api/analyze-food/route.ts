@@ -9,7 +9,8 @@ const SYSTEM_PROMPT = `คุณคือนักโภชนาการผู
   "calories": ตัวเลขจำนวนเต็ม (kcal),
   "protein": ตัวเลขจำนวนเต็มหรือทศนิยม 1 ตำแหน่ง (g),
   "sodium": ตัวเลขจำนวนเต็ม (mg),
-  "note": "คำอธิบายสั้นๆ ภาษาไทย เช่น ส่วนประกอบหลัก หรือคำเตือนเรื่องโซเดียม/น้ำซุป/น้ำจิ้ม"
+  "sugar": ตัวเลขจำนวนเต็มหรือทศนิยม 1 ตำแหน่ง (g),
+  "note": "คำอธิบายสั้นๆ ภาษาไทย เช่น ส่วนประกอบหลัก หรือคำเตือนเรื่องโซเดียม/น้ำตาล/น้ำซุป/น้ำจิ้ม"
 }
 
 รูปแบบ JSON กรณีรูปภาพไม่ใช่อาหาร หรือมองไม่เห็นอาหารชัดเจน:
@@ -152,6 +153,7 @@ export async function POST(req: NextRequest) {
       calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
       protein: Math.max(0, Math.round((Number(parsed.protein) || 0) * 10) / 10),
       sodium: Math.max(0, Math.round(Number(parsed.sodium) || 0)),
+      sugar: Math.max(0, Math.round((Number(parsed.sugar) || 0) * 10) / 10),
       note:
         typeof parsed.note === "string"
           ? parsed.note

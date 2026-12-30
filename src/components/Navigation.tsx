@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Camera, BarChart3, Flame } from "lucide-react";
+import { Home, BarChart3, Plus } from "lucide-react";
 
 const navItems = [
-  { href: "/", label: "วันนี้", icon: LayoutDashboard },
-  { href: "/scan", label: "สแกนอาหาร", icon: Camera },
+  { href: "/", label: "วันนี้", icon: Home },
   { href: "/history", label: "ย้อนหลัง", icon: BarChart3 },
 ];
 
@@ -15,66 +14,42 @@ export function Navigation() {
 
   return (
     <>
-      {/* Desktop Top Navigation Bar */}
-      <header className="sticky top-0 z-30 hidden border-b border-slate-200/80 bg-white/90 backdrop-blur-md md:block">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
+      <header className="sticky top-0 z-30 border-b border-[#e4e9e6] bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[60px] max-w-3xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-sm shadow-emerald-500/20">
-              <Flame className="h-5 w-5" />
+            <div className="flex h-[30px] w-[30px] items-center justify-center rounded-[9px] bg-[#111614] text-white">
+              <Plus className="h-4 w-4 stroke-[2.2]" />
             </div>
-            <div>
-              <span className="block text-base font-bold leading-tight text-slate-900">
-                LeanTrack
-              </span>
-              <span className="block text-[11px] leading-tight text-slate-500">
-                คุมแคล &amp; โซเดียม
-              </span>
-            </div>
+            <span className="text-base font-bold tracking-tight text-[#111614]">
+              KANE
+            </span>
           </Link>
 
-          <nav className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+          <nav className="hidden items-center gap-1 rounded-full bg-[#f1f4f2] p-1 md:flex">
             {navItems.map((item) => {
-              const Icon = item.icon;
               const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                  className={`rounded-full px-4 py-1.5 text-[13px] font-semibold transition-all ${
                     isActive
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white text-[#111614] shadow-xs"
+                      : "text-[#4b5551] hover:text-[#111614]"
                   }`}
                 >
-                  <Icon
-                    className={`h-4 w-4 ${
-                      isActive ? "text-emerald-600" : "text-slate-400"
-                    }`}
-                  />
                   {item.label}
                 </Link>
               );
             })}
           </nav>
+
+          <div className="w-[30px]" />
         </div>
       </header>
 
-      {/* Mobile Compact Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md md:hidden">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-white">
-            <Flame className="h-4 w-4" />
-          </div>
-          <span className="text-base font-bold text-slate-900">LeanTrack</span>
-        </Link>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-          ลดไขมัน &amp; ลดบวม
-        </span>
-      </header>
-
-      {/* Mobile Bottom Navigation Bar */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md md:hidden">
-        <div className="grid grid-cols-3">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-[#e4e9e6] bg-white/95 backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -82,16 +57,16 @@ export function Navigation() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-xs font-medium transition-colors ${
-                  isActive ? "text-emerald-600" : "text-slate-500"
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 text-[11px] font-semibold transition-colors ${
+                  isActive ? "text-[#16a36c]" : "text-[#8a9490]"
                 }`}
               >
                 <div
-                  className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
-                    isActive ? "bg-emerald-50" : "bg-transparent"
+                  className={`flex h-7 w-12 items-center justify-center rounded-full ${
+                    isActive ? "bg-[#e7f6ef]" : "bg-transparent"
                   }`}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-[18px] w-[18px]" />
                 </div>
                 <span>{item.label}</span>
               </Link>
