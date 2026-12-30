@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>KANE — Nutrition &amp; Sodium Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f7f6;
+      --surface: #ffffff;
+      --surface-2: #f1f4f2;
+      --ink: #111614;
+      --ink-2: #4b5551;
+      --ink-3: #8a9490;
+      --line: #e4e9e6;
+      --accent: #16a36c;
+      --accent-soft: #e7f6ef;
+      --protein: #c26a2e;
+      --protein-soft: #f9efe7;
+      --sodium: #64748b;
+      --sodium-soft: #f1f5f9;
+      --sugar: #94a3b8;
+      --sugar-soft: #f8fafc;
+      --danger: #dc2626;
+      --danger-soft: #feeceb;
+      --radius: 20px;
+      --shadow: 0 1px 2px rgba(17, 22, 20, 0.04), 0 8px 24px rgba(17, 22, 20, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .brand-name span { color: var(--accent); }
+
+    .nav-desk {
+      display: none;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .nav-desk button {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-desk button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+
+    /* Container */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px 112px;
+    }
+
+    /* Bottom Nav */
+    .nav-mob {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+    }
+    .nav-mob button {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-mob button.active { color: var(--accent); }
+    .nav-mob .pill-ico {
+      padding: 4px 16px;
+      border-radius: 999px;
+      display: flex;
+    }
+    .nav-mob button.active .pill-ico { background: var(--accent-soft); }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 84px;
+      z-index: 45;
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(17, 22, 20, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .fab:hover { transform: scale(1.05); }
+
+    @media (min-width: 720px) {
+      .nav-desk { display: flex; }
+      .nav-mob { display: none; }
+      .fab { bottom: 28px; right: 28px; }
+      main { padding: 24px 20px 80px; }
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Week Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .day-pill {
+      border: 1px solid transparent;
+      background: var(--surface);
+      color: var(--ink-2);
+      border-radius: 14px;
+      padding: 9px 4px;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .day-pill:hover { border-color: var(--line); }
+    .day-pill .dow { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+    .day-pill .dom { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .day-pill.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(22, 163, 108, 0.28);
+    }
+    .day-pill.active .dow,
+    .day-pill.active .dom { color: #fff; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Alert Pills (below Gauge) */
+    .alert-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      justify-content: center;
+    }
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .alert-pill.sodium {
+      background: var(--danger-soft);
+      border: 1px solid #f7c7c5;
+      color: #b91c1c;
+    }
+    .alert-pill.sugar {
+      background: var(--sugar-soft);
+      border: 1px solid #f6d8a8;
+      color: #b45309;
+    }
+    .alert-pill svg.ico { width: 14px; height: 14px; }
+
+    /* Hero Gauge */
+    .gauge-card {
+      display: grid;
+      grid-template-columns: 0.9fr 1.8fr 0.9fr;
+      align-items: center;
+      text-align: center;
+      padding: 20px 10px 18px;
+      margin-bottom: 12px;
+    }
+    .side-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .side-label { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+    .side-val { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .side-unit { font-size: 10px; color: var(--ink-3); }
+
+    .gauge-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+    .gauge-wrap svg {
+      width: 100%;
+      max-width: 196px;
+      height: auto;
+      display: block;
+    }
+    .gauge-center {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      pointer-events: none;
+    }
+    .gauge-num {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .gauge-num.over { color: var(--danger); }
+    .gauge-sub { font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-top: 3px; }
+
+    /* 3 Macro Ring Cards */
+    .rings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .ring-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 10px 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 8px;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+    .ring-val {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-unit { font-size: 9px; color: var(--ink-3); margin-top: 2px; }
+    .ring-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .ring-sub {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 108, 0.22);
+    }
+    .btn-primary:hover { background: #128b5b; }
+    .btn-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .btn-dark:hover { background: #26302c; }
+    .btn-block { width: 100%; }
+
+    /* Section Head */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 10px;
+    }
+    .sec-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .sec-meta { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+    /* Meal Rows */
+    .meal-list { display: flex; flex-direction: column; gap: 8px; }
+    .meal-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(17, 22, 20, 0.03);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .meal-row:hover {
+      border-color: #c8d4ce;
+      background: #fcfdfd;
+    }
+    .meal-note {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meal-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .meal-body { flex: 1; min-width: 0; }
+    .meal-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meal-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meal-time { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .meal-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-cal { font-weight: 700; color: var(--ink); }
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+    }
+    .del-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .empty {
+      background: var(--surface);
+      border: 1px dashed #cfd7d3;
+      border-radius: 16px;
+      padding: 36px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    /* Forms */
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #f9faf9;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 108, 0.14);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    /* Scanner */
+    .upload-box {
+      background: var(--surface);
+      border: 1.5px dashed #c8d4ce;
+      border-radius: 20px;
+      padding: 44px 20px;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-box.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .upload-ico {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .preview-img-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .preview-box img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(17, 22, 20, 0.52);
+      backdrop-filter: blur(3px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .scan-overlay.active { display: flex; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #34d399;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .preview-bar {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-2);
+      border-top: 1px solid var(--line);
+    }
+
+    /* History */
+    .streak-card {
+      background: radial-gradient(circle at 90% 10%, rgba(52, 211, 153, 0.22), transparent 55%), #0f1513;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 30px rgba(15, 21, 19, 0.22);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    /* 1. ฟอนต์ตัวเลขเท่ๆ */
+    .gauge-num, .ring-val, #streak-count, .side-val {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+    }
+
+    /* 2. แอนิเมชันวงแหวน + เงาเรืองแสงบางๆ */
+    .gauge-wrap svg path:last-child,
+    .ring-wrap svg circle:last-child {
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gauge-wrap svg path:last-child {
+      filter: drop-shadow(0 4px 10px rgba(22, 163, 108, 0.28));
+    }
+
+    /* 4. กดแล้วมีฟีดแบ็กเด้งนิดๆ */
+    .day-pill:active, .btn:active, .meal-row:active, .fab:active {
+      transform: scale(0.97);
+    }
+    .toggle-pill {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 999px;
+    }
+    .toggle-pill button {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .toggle-pill button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .day-acc {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .day-acc-head {
+      width: 100%;
+      border: none;
+      background: var(--surface);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .day-acc-body {
+      display: none;
+      border-top: 1px solid var(--line);
+      background: #f9faf9;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+    .day-acc.open .day-acc-body { display: block; }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(17, 22, 20, 0.4);
+      backdrop-filter: blur(2px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+    }
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; padding: 16px; }
+      .modal { border-radius: 20px; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions .btn { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand" onclick="switchTab('today')">
+        <div class="brand-mark">
+          <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M12 3v18M5 12h14"/></svg>
+        </div>
+        <div class="brand-name">KANE</div>
+      </div>
+
+      <nav class="nav-desk">
+        <button data-tab="today" class="active" onclick="switchTab('today')">วันนี้</button>
+        <button data-tab="history" onclick="switchTab('history')">ย้อนหลัง</button>
+      </nav>
+
+      <button class="icon-btn" onclick="openGoalsModal()" title="ตั้งค่าเป้าหมาย">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE 1: TODAY -->
+    <section id="page-today" class="page active">
+      <div id="week-strip" class="week-strip"></div>
+
+      <div class="card gauge-card" id="gauge-card"></div>
+
+      <div id="alert-pills" class="alert-pills"></div>
+
+      <div class="rings-grid" id="rings-grid"></div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="openScanModal()" title="สแกนอาหาร AI" aria-label="สแกนอาหาร AI">
+          <svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button class="btn" onclick="openQuickAddModal()" title="เพิ่มรายการเอง" aria-label="เพิ่มรายการเอง">
+          <svg class="ico" style="width:20px;height:20px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">รายการอาหาร</div>
+        <div class="sec-meta" id="selected-date-label"></div>
+      </div>
+      <div id="today-meals" class="meal-list"></div>
+    </section>
+
+    <!-- PAGE 2: SCAN -->
+    <section id="page-scan" class="page">
+      <div style="margin-bottom:14px;">
+        <h1 style="font-size:20px;font-weight:700;letter-spacing:-0.02em;">สแกนอาหารด้วย AI</h1>
+        <p style="font-size:12.5px;color:var(--ink-3);margin-top:2px;">ถ่ายหรืออัปโหลดรูปอาหาร ระบบจะวิเคราะห์แคลอรี่ โปรตีน โซเดียม และน้ำตาลให้อัตโนมัติ</p>
+      </div>
+
+      <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleImageSelected(event)" />
+      <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleImageSelected(event)" />
+
+      <div id="upload-zone" class="upload-box"
+        ondragover="event.preventDefault(); this.classList.add('dragover');"
+        ondragleave="this.classList.remove('dragover');"
+        ondrop="handleImageDrop(event)">
+        <div class="upload-ico">
+          <svg class="ico" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div style="font-size:15px;font-weight:700;">เลือกรูปอาหาร หรือลากรูปมาวางที่นี่</div>
+        <p style="font-size:12px;color:var(--ink-3);margin:4px 0 18px;">รองรับไฟล์รูปจากเครื่องและการลากรูปจากเว็บอื่นมาวางได้ทันที</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="document.getElementById('camera-input').click()">ถ่ายรูป</button>
+          <button class="btn" onclick="document.getElementById('file-input').click()">อัปโหลดจากเครื่อง</button>
+        </div>
+      </div>
+
+      <div id="preview-box" class="preview-box" style="display:none;">
+        <div class="preview-img-wrap">
+          <img id="preview-img" alt="ตัวอย่างอาหาร" />
+          <div id="scan-overlay" class="scan-overlay">
+            <div class="spinner"></div>
+            <span>กำลังวิเคราะห์ด้วย AI...</span>
+          </div>
+        </div>
+        <div class="preview-bar">
+          <span id="scan-status">กำลังวิเคราะห์...</span>
+          <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="resetScanner()">เปลี่ยนรูป</button>
+        </div>
+      </div>
+
+      <form id="scan-form" class="card" style="display:none;" onsubmit="saveScannedMeal(event)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-size:14px;font-weight:700;">ผลวิเคราะห์ (แก้ไขได้ก่อนบันทึก)</div>
+          <span id="scan-badge" style="font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px;">Gemini AI</span>
+        </div>
+        <div class="field"><label>ชื่อเมนู *</label><input type="text" id="scan-name" required /></div>
+        <div class="grid-2">
+          <div class="field"><label>แคลอรี่ (kcal)</label><input type="number" id="scan-cal" min="0" required /></div>
+          <div class="field"><label>โปรตีน (g)</label><input type="number" id="scan-pro" min="0" step="0.1" required /></div>
+          <div class="field"><label>โซเดียม (mg)</label><input type="number" id="scan-sod" min="0" required /></div>
+          <div class="field"><label>น้ำตาล (g)</label><input type="number" id="scan-sug" min="0" step="0.1" required /></div>
+        </div>
+        <div class="field"><label>หมายเหตุ</label><input type="text" id="scan-note" /></div>
+        <button type="submit" class="btn btn-primary btn-block">เพิ่มเข้าวันนี้</button>
+      </form>
+    </section>
+
+    <!-- PAGE 3: HISTORY -->
+    <section id="page-history" class="page">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div>
+          <h1 style="font-size:20px;font-weight:700;letter-spacing:-0.02em;">ย้อนหลัง &amp; แนวโน้ม</h1>
+          <div style="font-size:12px;color:var(--ink-3);">สรุปแคลอรี่ โซเดียม และน้ำตาล</div>
+        </div>
+        <div class="toggle-pill">
+          <button id="range-7" class="active" onclick="setRange(7)">7 วัน</button>
+          <button id="range-30" onclick="setRange(30)">30 วัน</button>
+        </div>
+      </div>
+
+      <div class="streak-card">
+        <div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7);">วินัยต่อเนื่อง (Streak)</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px;">
+            <span id="streak-count" style="font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;">0</span>
+            <span style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.85);">วันติดกัน</span>
+          </div>
+          <div id="streak-desc" style="font-size:11px;color:rgba(255,255,255,0.65);margin-top:6px;"></div>
+        </div>
+        <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;">
+          <svg class="ico" style="width:22px;height:22px;color:#34d399;" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13.5px;font-weight:700;">แคลอรี่รายวัน (kcal)</div>
+          <div style="font-size:11px;color:var(--ink-3);" id="cal-ref-lbl"></div>
+        </div>
+        <div id="cal-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13.5px;font-weight:700;">โซเดียมรายวัน (mg)</div>
+          <div style="font-size:11px;color:var(--ink-3);" id="sod-ref-lbl"></div>
+        </div>
+        <div id="sod-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:13.5px;font-weight:700;">น้ำตาลรายวัน (g)</div>
+          <div style="font-size:11px;color:var(--ink-3);" id="sug-ref-lbl"></div>
+        </div>
+        <div id="sug-chart" class="chart-wrap"></div>
+      </div>
+
+      <div class="sec-head"><div class="sec-title">สรุปรายวัน</div></div>
+      <div id="history-list"></div>
+    </section>
+  </main>
+
+  <button class="fab" onclick="openQuickAddModal()" title="เพิ่มอาหาร">
+    <svg class="ico" style="width:22px;height:22px;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <nav class="nav-mob" style="grid-template-columns: repeat(2, 1fr);">
+    <button data-tab="today" class="active" onclick="switchTab('today')">
+      <span class="pill-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+      <span>วันนี้</span>
+    </button>
+    <button data-tab="history" onclick="switchTab('history')">
+      <span class="pill-ico"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+      <span>ย้อนหลัง</span>
+    </button>
+  </nav>
+
+  <!-- Modal: AI Scan Popup -->
+  <div id="scan-modal" class="modal-bg" onclick="if(event.target===this) closeModal('scan-modal')">
+    <div class="modal" style="max-height:90vh;overflow-y:auto;">
+      <div class="modal-head">
+        <h2 style="font-size:15px;font-weight:700;">สแกนอาหาร AI</h2>
+        <button class="del-btn" onclick="closeModal('scan-modal')" aria-label="ปิด">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="scan-modal-slot"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Goals -->
+  <div id="goals-modal" class="modal-bg" onclick="if(event.target===this) closeModal('goals-modal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 style="font-size:15px;font-weight:700;">ตั้งค่าเป้าหมายรายวัน</h2>
+        <button class="del-btn" onclick="closeModal('goals-modal')">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveGoals(event)">
+        <div class="grid-2">
+          <div class="field"><label>แคลอรี่ (kcal)</label><input type="number" id="goal-cal" min="500" required /></div>
+          <div class="field"><label>โปรตีน (g)</label><input type="number" id="goal-pro" min="0" required /></div>
+          <div class="field"><label>โซเดียม (mg)</label><input type="number" id="goal-sod" min="500" required /></div>
+          <div class="field"><label>น้ำตาล (g)</label><input type="number" id="goal-sug" min="5" required /></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal('goals-modal')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกเป้าหมาย</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Add -->
+  <div id="quick-modal" class="modal-bg" onclick="if(event.target===this) closeModal('quick-modal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="quick-modal-title" style="font-size:15px;font-weight:700;">เพิ่มรายการอาหาร</h2>
+        <button class="del-btn" onclick="closeModal('quick-modal')">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveQuickAdd(event)">
+        <div class="field"><label>ชื่อเมนูอาหาร *</label><input type="text" id="qa-name" placeholder="เช่น ข้าวอกไก่ย่าง / ต้มยำกุ้ง" required /></div>
+        <div class="grid-2">
+          <div class="field"><label>แคลอรี่ (kcal)</label><input type="number" id="qa-cal" min="0" placeholder="0" /></div>
+          <div class="field"><label>โปรตีน (g)</label><input type="number" id="qa-pro" min="0" step="0.1" placeholder="0" /></div>
+          <div class="field"><label>โซเดียม (mg)</label><input type="number" id="qa-sod" min="0" placeholder="0" /></div>
+          <div class="field"><label>น้ำตาล (g)</label><input type="number" id="qa-sug" min="0" step="0.1" placeholder="0" /></div>
+        </div>
+        <div class="field"><label>หมายเหตุ (ไม่บังคับ)</label><input type="text" id="qa-note" placeholder="เช่น ไม่ซดน้ำซุป / หวานน้อย" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal('quick-modal')">ยกเลิก</button>
+          <button type="submit" id="quick-submit-btn" class="btn btn-primary">เพิ่มเข้าวันนี้</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // API Key ถูกย้ายออกจากฝั่ง Frontend เพื่อความปลอดภัย
+    // เมื่อรันผ่าน Next.js / Vercel ระบบจะเรียก /api/analyze-food ที่เก็บ GEMINI_API_KEY ไว้ฝั่ง Server
+    const GOALS_KEY = "leantrack_goals_v2";
+    const MEALS_KEY = "leantrack_meals_v2";
+    let selectedDate = getDateStr();
+    let rangeDays = 7;
+    let editingMealId = null;
+    const celebratedKeys = new Set();
+
+    function launchCelebration() {
+      const canvas = document.createElement("canvas");
+      canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80;";
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#16a36c", "#34d399", "#c26a2e", "#64748b", "#111614", "#fbbf24"];
+      const parts = Array.from({ length: 48 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.32,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 10 - 3,
+        size: 5 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.2,
+        alpha: 1,
+      }));
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.rot += p.vrot;
+          p.alpha = Math.max(0, 1 - frame / 85);
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        });
+        if (frame < 88) requestAnimationFrame(tick);
+        else canvas.remove();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function getDateStr(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+    function shiftDate(offset) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return getDateStr(d);
+    }
+    function thaiShortDow(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"][new Date(y, m - 1, d).getDay()];
+    }
+    function formatThaiDate(dateStr, style = "short") {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      if (style === "numeric") return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+      if (style === "full") return dt.toLocaleDateString("th-TH", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      return dt.toLocaleDateString("th-TH", { day: "numeric", month: "short" });
+    }
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function seedMeals() {
+      const t = (off, h, m) => {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + off);
+        dt.setHours(h, m, 0, 0);
+        return dt.toISOString();
+      };
+      return [
+        { id: "m1", log_date: shiftDate(0), food_name: "ข้าวอกไก่ย่าง ไข่ต้ม 2 ฟอง", calories: 520, protein: 48, sodium: 490, sugar: 3, note: "ไม่ราดน้ำจิ้มเพิ่ม", created_at: t(0, 8, 15) },
+        { id: "m2", log_date: shiftDate(0), food_name: "อเมริกาโน่เย็น ไม่หวาน", calories: 15, protein: 0, sodium: 10, sugar: 0, note: "", created_at: t(0, 10, 30) },
+        { id: "m3", log_date: shiftDate(0), food_name: "ต้มยำกุ้ง + ข้าวสวย 1 ทัพพี", calories: 490, protein: 32, sodium: 920, sugar: 6, note: "ซดน้ำซุปครึ่งชาม", created_at: t(0, 12, 45) },
+        { id: "m4", log_date: shiftDate(0), food_name: "ชานมไข่มุก หวาน 25%", calories: 220, protein: 2, sodium: 65, sugar: 14, note: "มื้อว่างบ่าย", created_at: t(0, 15, 10) },
+        { id: "m5", log_date: shiftDate(-1), food_name: "โจ๊กอกไก่ใส่ไข่", calories: 360, protein: 28, sodium: 620, sugar: 2, note: "", created_at: t(-1, 8, 0) },
+        { id: "m6", log_date: shiftDate(-1), food_name: "สลัดแซลมอนย่าง", calories: 540, protein: 36, sodium: 580, sugar: 5, note: "", created_at: t(-1, 12, 30) },
+        { id: "m7", log_date: shiftDate(-1), food_name: "ข้าวกะเพราอกไก่คลีน", calories: 610, protein: 45, sodium: 640, sugar: 4, note: "", created_at: t(-1, 18, 20) },
+        { id: "m8", log_date: shiftDate(-2), food_name: "โอเวอร์ไนท์โอ๊ต + เวย์โปรตีน", calories: 420, protein: 34, sodium: 210, sugar: 8, note: "", created_at: t(-2, 7, 45) },
+        { id: "m9", log_date: shiftDate(-2), food_name: "สเต๊กอกไก่ + มันหวานนึ่ง", calories: 580, protein: 52, sodium: 480, sugar: 7, note: "", created_at: t(-2, 13, 0) },
+        { id: "m10", log_date: shiftDate(-3), food_name: "ชาบูหมูสไลซ์ + น้ำจิ้มสุกี้", calories: 1920, protein: 82, sodium: 2340, sugar: 26, note: "มื้อสังสรรค์", created_at: t(-3, 19, 30) },
+        { id: "m11", log_date: shiftDate(-4), food_name: "กรีกโยเกิร์ต + เบอร์รี่", calories: 380, protein: 22, sodium: 140, sugar: 9, note: "", created_at: t(-4, 8, 0) },
+        { id: "m12", log_date: shiftDate(-4), food_name: "สุกี้น้ำอกไก่ ไม่ซดน้ำ", calories: 980, protein: 68, sodium: 1280, sugar: 10, note: "", created_at: t(-4, 18, 40) },
+        { id: "m13", log_date: shiftDate(-5), food_name: "ส้มตำปูปลาร้า + ไก่ย่าง", calories: 1240, protein: 64, sodium: 2180, sugar: 18, note: "", created_at: t(-5, 12, 50) },
+      ];
+    }
+
+    function getGoals() {
+      try {
+        return JSON.parse(localStorage.getItem(GOALS_KEY)) || { daily_calories: 1800, daily_protein: 120, daily_sodium: 2000, daily_sugar: 24 };
+      } catch {
+        return { daily_calories: 1800, daily_protein: 120, daily_sodium: 2000, daily_sugar: 24 };
+      }
+    }
+    function getMeals() {
+      try {
+        const raw = localStorage.getItem(MEALS_KEY);
+        if (!raw) {
+          const seed = seedMeals();
+          localStorage.setItem(MEALS_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        return JSON.parse(raw);
+      } catch {
+        return seedMeals();
+      }
+    }
+    function setMeals(list) { localStorage.setItem(MEALS_KEY, JSON.stringify(list)); }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + tab).classList.add("active");
+      document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
+      // ซ่อนปุ่ม FAB (+) ตอนอยู่หน้า สแกน AI เพื่อไม่ให้บังปุ่มบันทึก
+      const fab = document.querySelector(".fab");
+      if (fab) fab.style.display = tab === "scan" ? "none" : "flex";
+      if (tab === "today") renderToday();
+      if (tab === "history") renderHistory();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    function selectDate(d) { selectedDate = d; renderToday(); }
+
+    function donutSvg(pct, color) {
+      const r = 27;
+      const c = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(100, pct));
+      const offset = c - (clamped / 100) * c;
+      return `
+        <svg width="68" height="68" viewBox="0 0 68 68" style="transform:rotate(-90deg);">
+          <circle cx="34" cy="34" r="${r}" fill="none" stroke="#f0ebe4" stroke-width="6.5" />
+          <circle class="anim-stroke" cx="34" cy="34" r="${r}" fill="none" stroke="${color}" stroke-width="6.5"
+            stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${c.toFixed(1)}" data-target-offset="${offset.toFixed(1)}" />
+        </svg>
+      `;
+    }
+
+    function renderToday() {
+      const goals = getGoals();
+
+      const pills = [];
+      for (let i = -6; i <= 0; i++) {
+        const ds = shiftDate(i);
+        const dayNum = Number(ds.split("-")[2]);
+        pills.push(`
+          <button class="day-pill ${ds === selectedDate ? "active" : ""}" onclick="selectDate('${ds}')">
+            <span class="dow">${thaiShortDow(ds)}</span>
+            <span class="dom">${dayNum}</span>
+          </button>
+        `);
+      }
+      document.getElementById("week-strip").innerHTML = pills.join("");
+
+      const meals = getMeals()
+        .filter(m => m.log_date === selectedDate)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+      const cal = meals.reduce((s, m) => s + Number(m.calories || 0), 0);
+      const pro = Math.round(meals.reduce((s, m) => s + Number(m.protein || 0), 0) * 10) / 10;
+      const sod = meals.reduce((s, m) => s + Number(m.sodium || 0), 0);
+      const sug = Math.round(meals.reduce((s, m) => s + Number(m.sugar || 0), 0) * 10) / 10;
+
+      const calLeft = goals.daily_calories - cal;
+      const calOver = cal > goals.daily_calories;
+      const calPct = Math.min(100, Math.round((cal / goals.daily_calories) * 100));
+
+      const proLeft = Math.max(0, Math.round((goals.daily_protein - pro) * 10) / 10);
+      const proPct = Math.min(100, Math.round((pro / Math.max(1, goals.daily_protein)) * 100));
+
+      const sodLeft = Math.max(0, goals.daily_sodium - sod);
+      const sodOver = sod > goals.daily_sodium;
+      const sodPct = Math.min(100, Math.round((sod / goals.daily_sodium) * 100));
+
+      const sugLeft = Math.max(0, Math.round((goals.daily_sugar - sug) * 10) / 10);
+      const sugOver = sug > goals.daily_sugar;
+      const sugPct = Math.min(100, Math.round((sug / Math.max(1, goals.daily_sugar)) * 100));
+
+      const alertPillsEl = document.getElementById("alert-pills");
+      const pillItems = [];
+      if (sodOver) {
+        pillItems.push(`
+          <span class="alert-pill sodium">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            โซเดียมเกิน ${(sod - goals.daily_sodium).toLocaleString()} mg
+          </span>
+        `);
+      }
+      if (sugOver) {
+        pillItems.push(`
+          <span class="alert-pill sugar">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            น้ำตาลเกิน ${Math.round((sug - goals.daily_sugar) * 10) / 10} g
+          </span>
+        `);
+      }
+      alertPillsEl.innerHTML = pillItems.join("");
+      alertPillsEl.style.display = pillItems.length ? "flex" : "none";
+
+      const arcR = 76;
+      const halfC = Math.PI * arcR;
+      const arcOffset = halfC - (calPct / 100) * halfC;
+
+      document.getElementById("gauge-card").innerHTML = `
+        <div class="side-stat">
+          <div class="side-label">กินไป</div>
+          <div class="side-val">${cal.toLocaleString()}</div>
+          <div class="side-unit">kcal</div>
+        </div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 196 108">
+            <path d="M 22 94 A 76 76 0 0 1 174 94" fill="none" stroke="#e9efec" stroke-width="11" stroke-linecap="round" />
+            <path class="anim-stroke" d="M 22 94 A 76 76 0 0 1 174 94" fill="none" stroke="${calOver ? "#dc2626" : "#16a36c"}" stroke-width="11" stroke-linecap="round"
+              stroke-dasharray="${halfC.toFixed(1)}" stroke-dashoffset="${halfC.toFixed(1)}" data-target-offset="${arcOffset.toFixed(1)}" />
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-num ${calOver ? "over" : ""}">${calOver ? "+" + Math.abs(calLeft).toLocaleString() : calLeft.toLocaleString()}</div>
+            <div class="gauge-sub">${calOver ? "เกินเป้าหมาย" : "แคลอรี่ที่เหลือ"}</div>
+          </div>
+        </div>
+        <div class="side-stat">
+          <div class="side-label">เป้าหมาย</div>
+          <div class="side-val">${goals.daily_calories.toLocaleString()}</div>
+          <div class="side-unit">kcal</div>
+        </div>
+      `;
+
+      document.getElementById("rings-grid").innerHTML = `
+        <div class="ring-card">
+          <div class="ring-wrap">
+            ${donutSvg(proPct, "#c26a2e")}
+            <div class="ring-center"><span class="ring-val">${proLeft}</span><span class="ring-unit">เหลือ g</span></div>
+          </div>
+          <div class="ring-label" style="color:#c26a2e;">โปรตีน</div>
+          <div class="ring-sub">${pro} / ${goals.daily_protein} g</div>
+        </div>
+        <div class="ring-card">
+          <div class="ring-wrap">
+            ${donutSvg(sodPct, sodOver ? "#dc2626" : "#64748b")}
+            <div class="ring-center"><span class="ring-val" style="color:${sodOver ? "#dc2626" : "var(--ink)"};">${sodOver ? "100+%" : sodLeft}</span><span class="ring-unit">${sodOver ? "เกิน " + (sod - goals.daily_sodium).toLocaleString() : "เหลือ mg"}</span></div>
+          </div>
+          <div class="ring-label" style="color:#64748b;">โซเดียม</div>
+          <div class="ring-sub">${sod.toLocaleString()} / ${goals.daily_sodium.toLocaleString()}</div>
+        </div>
+        <div class="ring-card">
+          <div class="ring-wrap">
+            ${donutSvg(sugPct, sugOver ? "#dc2626" : "#111614")}
+            <div class="ring-center"><span class="ring-val" style="color:${sugOver ? "#dc2626" : "var(--ink)"};">${sugOver ? "100+%" : sugLeft}</span><span class="ring-unit">${sugOver ? "เกิน " + (Math.round((sug - goals.daily_sugar) * 10) / 10) + " g" : "เหลือ g"}</span></div>
+          </div>
+          <div class="ring-label" style="color:#111614;">น้ำตาล</div>
+          <div class="ring-sub">${sug} / ${goals.daily_sugar} g</div>
+        </div>
+      `;
+
+      // Celebrate goal completion (subtle background confetti)
+      const dayKey = selectedDate;
+      if (pro >= goals.daily_protein && !celebratedKeys.has(dayKey + "-pro")) {
+        celebratedKeys.add(dayKey + "-pro");
+        launchCelebration();
+      }
+      if (meals.length > 0 && cal >= goals.daily_calories * 0.9 && !calOver && !sodOver && !sugOver && !celebratedKeys.has(dayKey + "-all")) {
+        celebratedKeys.add(dayKey + "-all");
+        launchCelebration();
+      }
+
+      // Animate all rings/gauge smoothly from 0 -> target value
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.querySelectorAll(".anim-stroke").forEach(el => {
+            el.style.strokeDashoffset = el.getAttribute("data-target-offset");
+          });
+        });
+      });
+
+      document.getElementById("selected-date-label").textContent = formatThaiDate(selectedDate, "numeric");
+      const listEl = document.getElementById("today-meals");
+      if (meals.length === 0) {
+        listEl.innerHTML = `<div class="empty">ยังไม่มีรายการอาหารในวันนี้ กดสแกนอาหารหรือเพิ่มรายการเองได้เลย</div>`;
+        return;
+      }
+
+      listEl.innerHTML = meals.map(m => {
+        const tm = new Date(m.created_at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+        return `
+          <div class="meal-row" onclick="openEditMealModal('${m.id}')" title="แตะเพื่อแก้ไขรายการ">
+            <div class="meal-icon">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </div>
+            <div class="meal-body">
+              <div class="meal-top">
+                <div class="meal-name">${escapeHtml(m.food_name)}</div>
+                <span class="meal-time">${tm}</span>
+              </div>
+              ${m.note ? `<div class="meal-note">${escapeHtml(m.note)}</div>` : ""}
+              <div class="meal-metrics">
+                <span class="metric-cal">${Number(m.calories).toLocaleString()} kcal</span>
+                <span><i class="dot" style="background:var(--protein);"></i>โปรตีน ${m.protein} g</span>
+                <span><i class="dot" style="background:${m.sodium >= 800 ? "var(--danger)" : "var(--sodium)"};"></i>โซเดียม ${Number(m.sodium).toLocaleString()} mg</span>
+                <span><i class="dot" style="background:var(--sugar);"></i>น้ำตาล ${m.sugar || 0} g</span>
+              </div>
+            </div>
+            <button class="del-btn" onclick="event.stopPropagation(); deleteMeal('${m.id}')" title="ลบ">
+              <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteMeal(id) {
+      setMeals(getMeals().filter(m => m.id !== id));
+      renderToday();
+    }
+
+    function openGoalsModal() {
+      const g = getGoals();
+      document.getElementById("goal-cal").value = g.daily_calories;
+      document.getElementById("goal-pro").value = g.daily_protein;
+      document.getElementById("goal-sod").value = g.daily_sodium;
+      document.getElementById("goal-sug").value = g.daily_sugar;
+      document.getElementById("goals-modal").classList.add("open");
+    }
+    function saveGoals(e) {
+      e.preventDefault();
+      localStorage.setItem(GOALS_KEY, JSON.stringify({
+        daily_calories: Math.max(500, Number(document.getElementById("goal-cal").value) || 1800),
+        daily_protein: Math.max(0, Number(document.getElementById("goal-pro").value) || 120),
+        daily_sodium: Math.max(500, Number(document.getElementById("goal-sod").value) || 2000),
+        daily_sugar: Math.max(5, Number(document.getElementById("goal-sug").value) || 24),
+      }));
+      closeModal("goals-modal");
+      renderToday();
+    }
+    function openQuickAddModal() {
+      editingMealId = null;
+      document.getElementById("quick-modal-title").textContent = "เพิ่มรายการอาหาร";
+      document.getElementById("quick-submit-btn").textContent = "เพิ่มเข้าวันนี้";
+      ["qa-name", "qa-cal", "qa-pro", "qa-sod", "qa-sug", "qa-note"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("quick-modal").classList.add("open");
+    }
+    function openEditMealModal(id) {
+      const meal = getMeals().find(m => m.id === id);
+      if (!meal) return;
+      editingMealId = id;
+      document.getElementById("quick-modal-title").textContent = "แก้ไขรายการอาหาร";
+      document.getElementById("quick-submit-btn").textContent = "บันทึกการแก้ไข";
+      document.getElementById("qa-name").value = meal.food_name || "";
+      document.getElementById("qa-cal").value = meal.calories ?? 0;
+      document.getElementById("qa-pro").value = meal.protein ?? 0;
+      document.getElementById("qa-sod").value = meal.sodium ?? 0;
+      document.getElementById("qa-sug").value = meal.sugar ?? 0;
+      document.getElementById("qa-note").value = meal.note || "";
+      document.getElementById("quick-modal").classList.add("open");
+    }
+    function saveQuickAdd(e) {
+      e.preventDefault();
+      const name = document.getElementById("qa-name").value.trim();
+      if (!name) return;
+      const fields = {
+        food_name: name,
+        calories: Math.max(0, Math.round(Number(document.getElementById("qa-cal").value) || 0)),
+        protein: Math.max(0, Math.round((Number(document.getElementById("qa-pro").value) || 0) * 10) / 10),
+        sodium: Math.max(0, Math.round(Number(document.getElementById("qa-sod").value) || 0)),
+        sugar: Math.max(0, Math.round((Number(document.getElementById("qa-sug").value) || 0) * 10) / 10),
+        note: document.getElementById("qa-note").value.trim(),
+      };
+      if (editingMealId) {
+        setMeals(getMeals().map(m => m.id === editingMealId ? { ...m, ...fields } : m));
+        editingMealId = null;
+      } else {
+        setMeals([{
+          id: "m-" + Date.now(),
+          log_date: selectedDate,
+          ...fields,
+          created_at: new Date().toISOString(),
+        }, ...getMeals()]);
+      }
+      closeModal("quick-modal");
+      renderToday();
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Scanner: เรียกผ่าน Next.js API Route (/api/analyze-food) เพื่อไม่ให้ API Key รั่วที่ฝั่ง Frontend
+    function resetScanner() {
+      document.getElementById("upload-zone").style.display = "block";
+      document.getElementById("preview-box").style.display = "none";
+      document.getElementById("scan-form").style.display = "none";
+      document.getElementById("scan-overlay").classList.remove("active");
+    }
+    function handleImageSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      e.target.value = "";
+      const reader = new FileReader();
+      reader.onload = () => startImageScan(reader.result, file.type || "image/jpeg");
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageDrop(e) {
+      e.preventDefault();
+      const zone = document.getElementById("upload-zone");
+      zone.classList.remove("dragover");
+
+      // 1. กรณีลากไฟล์รูปจากเครื่อง
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = () => startImageScan(reader.result, file.type || "image/jpeg");
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      // 2. กรณีลากรูปจากหน้าเว็บอื่น (ดึง URL จาก text/uri-list หรือ text/html)
+      let imageUrl = e.dataTransfer?.getData("text/uri-list")?.trim();
+      if (!imageUrl) {
+        const html = e.dataTransfer?.getData("text/html") || "";
+        const match = html.match(/src=["']([^"']+)["']/i);
+        if (match) imageUrl = match[1];
+      }
+      if (imageUrl) {
+        startImageScan(imageUrl, "image/jpeg");
+      }
+    }
+
+    async function startImageScan(srcUrl, mimeType) {
+      document.getElementById("preview-img").src = srcUrl;
+      document.getElementById("upload-zone").style.display = "none";
+      document.getElementById("preview-box").style.display = "block";
+      document.getElementById("scan-form").style.display = "none";
+      document.getElementById("scan-overlay").classList.add("active");
+      document.getElementById("scan-status").textContent = "กำลังวิเคราะห์...";
+      try {
+        const res = await fetch("/api/analyze-food", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: srcUrl, mimeType }),
+        });
+        if (!res.ok) throw new Error("API unavailable");
+        const parsed = await res.json();
+        fillScanForm(parsed, "Gemini AI");
+      } catch {
+        document.getElementById("scan-status").textContent = "โหมดไฟล์ตัวอย่าง — แก้ไขตัวเลขก่อนบันทึกได้";
+        fillScanForm({
+          name: "ต้มยำกุ้ง + ข้าวสวย (ตัวอย่าง)",
+          calories: 480,
+          protein: 32,
+          sodium: 950,
+          sugar: 6,
+          note: "เชื่อมต่อ /api/analyze-food บน Vercel เพื่อใช้ AI จริง"
+        }, "Demo");
+      } finally {
+        document.getElementById("scan-overlay").classList.remove("active");
+      }
+    }
+    function fillScanForm(item, badge) {
+      document.getElementById("scan-name").value = item.name || "";
+      document.getElementById("scan-cal").value = item.calories ?? 0;
+      document.getElementById("scan-pro").value = item.protein ?? 0;
+      document.getElementById("scan-sod").value = item.sodium ?? 0;
+      document.getElementById("scan-sug").value = item.sugar ?? 0;
+      document.getElementById("scan-note").value = item.note || "";
+      document.getElementById("scan-badge").textContent = badge;
+      document.getElementById("scan-status").textContent = "วิเคราะห์สำเร็จ — แก้ไขตัวเลขได้ก่อนบันทึก";
+      document.getElementById("scan-form").style.display = "block";
+    }
+    function openScanModal() {
+      const scanPage = document.getElementById("page-scan");
+      const slot = document.getElementById("scan-modal-slot");
+      if (scanPage && slot && !slot.contains(scanPage)) {
+        slot.appendChild(scanPage);
+      }
+      scanPage.classList.add("active");
+      scanPage.style.display = "block";
+      document.getElementById("scan-modal").classList.add("open");
+    }
+    function saveScannedMeal(e) {
+      e.preventDefault();
+      setMeals([{
+        id: "m-" + Date.now(),
+        log_date: selectedDate,
+        food_name: document.getElementById("scan-name").value.trim(),
+        calories: Math.max(0, Math.round(Number(document.getElementById("scan-cal").value) || 0)),
+        protein: Math.max(0, Math.round((Number(document.getElementById("scan-pro").value) || 0) * 10) / 10),
+        sodium: Math.max(0, Math.round(Number(document.getElementById("scan-sod").value) || 0)),
+        sugar: Math.max(0, Math.round((Number(document.getElementById("scan-sug").value) || 0) * 10) / 10),
+        note: document.getElementById("scan-note").value.trim(),
+        created_at: new Date().toISOString(),
+      }, ...getMeals()]);
+      resetScanner();
+      closeModal("scan-modal");
+      renderToday();
+    }
+
+    // History
+    function setRange(days) {
+      rangeDays = days;
+      document.getElementById("range-7").classList.toggle("active", days === 7);
+      document.getElementById("range-30").classList.toggle("active", days === 30);
+      renderHistory();
+    }
+    function renderHistory() {
+      const goals = getGoals();
+      const all = getMeals();
+      const summaries = [];
+      for (let i = rangeDays - 1; i >= 0; i--) {
+        const date = shiftDate(-i);
+        const dayMeals = all.filter(m => m.log_date === date).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        const cal = dayMeals.reduce((s, m) => s + Number(m.calories || 0), 0);
+        const pro = Math.round(dayMeals.reduce((s, m) => s + Number(m.protein || 0), 0) * 10) / 10;
+        const sod = dayMeals.reduce((s, m) => s + Number(m.sodium || 0), 0);
+        const sug = Math.round(dayMeals.reduce((s, m) => s + Number(m.sugar || 0), 0) * 10) / 10;
+        summaries.push({ date, cal, pro, sod, sug, meals: dayMeals, ok: dayMeals.length > 0 && cal <= goals.daily_calories && sod <= goals.daily_sodium });
+      }
+      let streak = 0;
+      const rev = [...summaries].reverse();
+      for (let i = 0; i < rev.length; i++) {
+        if (i === 0 && rev[i].meals.length === 0) continue;
+        if (rev[i].ok) streak++; else break;
+      }
+      document.getElementById("streak-count").textContent = streak;
+      document.getElementById("streak-desc").textContent = `แคล ≤ ${goals.daily_calories.toLocaleString()} · โซเดียม ≤ ${goals.daily_sodium.toLocaleString()} mg`;
+      document.getElementById("cal-ref-lbl").textContent = `เป้าหมาย ${goals.daily_calories.toLocaleString()}`;
+      document.getElementById("sod-ref-lbl").textContent = `เป้าหมาย ${goals.daily_sodium.toLocaleString()}`;
+      document.getElementById("sug-ref-lbl").textContent = `เป้าหมาย ${goals.daily_sugar} g`;
+
+      renderChart("cal-chart", summaries, "cal", goals.daily_calories, "#16a36c", "#dc2626", false);
+      renderChart("sod-chart", summaries, "sod", goals.daily_sodium, "#64748b", "#dc2626", true);
+      renderChart("sug-chart", summaries, "sug", goals.daily_sugar, "#94a3b8", "#dc2626", true);
+
+      document.getElementById("history-list").innerHTML = rev.map((d, idx) => `
+        <div class="day-acc" id="acc-${idx}">
+          <button class="day-acc-head" onclick="document.getElementById('acc-${idx}').classList.toggle('open')">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="status-dot" style="background:${d.meals.length === 0 ? "#d1d5db" : d.ok ? "var(--accent)" : "var(--danger)"};"></span>
+              <div>
+                <div style="font-size:13px;font-weight:600;">${formatThaiDate(d.date, "full")}</div>
+                <div style="font-size:11px;color:var(--ink-3);">${d.meals.length ? `${d.meals.length} มื้อ · โปรตีน ${d.pro} g · น้ำตาล ${d.sug} g` : "ไม่มีบันทึก"}</div>
+              </div>
+            </div>
+            <div style="text-align:right;font-variant-numeric:tabular-nums;">
+              <div style="font-size:12.5px;font-weight:700;color:${d.cal > goals.daily_calories ? "var(--danger)" : "var(--ink)"};">${d.cal.toLocaleString()} kcal</div>
+              <div style="font-size:11px;color:${d.sod > goals.daily_sodium ? "var(--danger)" : "var(--ink-3)"};">${d.sod.toLocaleString()} mg Na</div>
+            </div>
+          </button>
+          <div class="day-acc-body">
+            ${d.meals.length === 0 ? `<div style="color:var(--ink-3);">ไม่มีรายการอาหาร</div>` : d.meals.map(m => `
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);">
+                <span style="font-weight:500;">${escapeHtml(m.food_name)}</span>
+                <span style="white-space:nowrap;margin-left:8px;color:var(--ink-2);font-variant-numeric:tabular-nums;">${m.calories} kcal · ${m.sodium} mg · ${m.sugar || 0} g</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+    function renderChart(id, summaries, key, target, okColor, overColor, isRed) {
+      const W = 600, H = 185;
+      const padL = 16, padR = 16, padT = 22, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(target * 1.25, ...summaries.map(s => s[key]), 100);
+      const n = summaries.length;
+      const stepLabel = n > 10 ? 5 : 1;
+
+      const pts = summaries.map((s, i) => ({
+        x: padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW),
+        y: padT + plotH - (s[key] / maxVal) * plotH,
+        val: s[key],
+        date: s.date,
+        hasMeals: s.meals.length > 0
+      }));
+
+      // Smooth cubic Bezier spline path
+      function smoothPath(points) {
+        if (points.length === 0) return "";
+        if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+        let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[Math.max(0, i - 1)];
+          const p1 = points[i];
+          const p2 = points[i + 1];
+          const p3 = points[Math.min(points.length - 1, i + 2)];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = Math.min(padT + plotH, Math.max(padT, p1.y + (p2.y - p0.y) / 6));
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = Math.min(padT + plotH, Math.max(padT, p2.y - (p3.y - p1.y) / 6));
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      const lineD = smoothPath(pts);
+      const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${padT + plotH} L ${pts[0].x.toFixed(1)} ${padT + plotH} Z`;
+      const refY = padT + plotH - (target / maxVal) * plotH;
+      const gradId = `grad-${id}`;
+
+      const gridLines = [0, 0.33, 0.66, 1].map(f => {
+        const gy = padT + plotH * f;
+        return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#edf1ef" stroke-width="1" />`;
+      }).join("");
+
+      const dots = pts.map((p, i) => {
+        if (n > 14 && !p.hasMeals) return "";
+        const dotColor = !p.hasMeals ? "#cbd5d1" : p.val > target ? overColor : okColor;
+        const showVal = n <= 7 && p.hasMeals;
+        return `
+          <g>
+            ${showVal ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="${p.val > target ? overColor : "#4b5551"}">${p.val.toLocaleString()}</text>` : ""}
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#fff" stroke="${dotColor}" stroke-width="2.5">
+              <title>${formatThaiDate(p.date)}: ${p.val.toLocaleString()}</title>
+            </circle>
+            ${i % stepLabel === 0 ? `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#8a9490">${formatThaiDate(p.date)}</text>` : ""}
+          </g>
+        `;
+      }).join("");
+
+      document.getElementById(id).innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${okColor}" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="${okColor}" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <line x1="${padL}" y1="${refY.toFixed(1)}" x2="${W - padR}" y2="${refY.toFixed(1)}" stroke="${isRed ? overColor : "#6b7280"}" stroke-width="1.3" stroke-dasharray="5 5" />
+          <path d="${areaD}" fill="url(#${gradId})" />
+          <path d="${lineD}" fill="none" stroke="${okColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          ${dots}
+        </svg>
+      `;
+    }
+
+    renderToday();
+  </script>
+</body>
+</html>

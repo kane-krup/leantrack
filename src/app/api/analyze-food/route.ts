@@ -1,0 +1,170 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const SYSTEM_PROMPT = `คุณคือนักโภชนาการผู้เชี่ยวชาญด้านอาหารไทยและสากลสำหรับการลดไขมันและการคุมโซเดียม (ลดอาการหน้าบวม)
+หน้าที่ของคุณคือวิเคราะห์รูปภาพอาหารที่ผู้ใช้ส่งมา แล้วประเมินพลังงานและสารอาหารต่อ 1 จาน/1 เสิร์ฟ โดยต้องตอบกลับเป็น JSON เท่านั้น ห้ามมีข้อความอื่น ห้ามมี markdown backticks
+
+รูปแบบ JSON กรณีเป็นรูปอาหาร:
+{
+  "name": "ชื่อเมนูอาหารภาษาไทยที่กระชับและชัดเจน",
+  "calories": ตัวเลขจำนวนเต็ม (kcal),
+  "protein": ตัวเลขจำนวนเต็มหรือทศนิยม 1 ตำแหน่ง (g),
+  "sodium": ตัวเลขจำนวนเต็ม (mg),
+  "note": "คำอธิบายสั้นๆ ภาษาไทย เช่น ส่วนประกอบหลัก หรือคำเตือนเรื่องโซเดียม/น้ำซุป/น้ำจิ้ม"
+}
+
+รูปแบบ JSON กรณีรูปภาพไม่ใช่อาหาร หรือมองไม่เห็นอาหารชัดเจน:
+{
+  "error": "NOT_FOOD",
+  "message": "ไม่พบอาหารในรูปภาพ กรุณาถ่ายหรืออัปโหลดรูปอาหารให้ชัดเจนอีกครั้ง"
+}
+
+หลักเกณฑ์การประเมิน:
+- คำนึงถึงเครื่องปรุงไทย เช่น น้ำปลา ซีอิ๊ว ผงชูรส น้ำซุป และน้ำจิ้ม ซึ่งมีโซเดียมสูง
+- หากเป็นอาหารจานเดียวทั่วไป เช่น กะเพรา ข้าวมันไก่ ก๋วยเตี๋ยว ให้ประเมินตามปริมาณมาตรฐานในประเทศไทย
+- ค่าทั้งหมดต้องเป็นตัวเลขที่ไม่ติดลบ`;
+
+export async function POST(req: NextRequest) {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || apiKey.includes("your-gemini-api-key")) {
+      return NextResponse.json(
+        {
+          error: "MISSING_API_KEY",
+          message:
+            "ยังไม่ได้ตั้งค่า GEMINI_API_KEY ในไฟล์ .env.local กรุณาเพิ่ม API Key ก่อนใช้งานการวิเคราะห์รูปภาพ",
+        },
+        { status: 500 }
+      );
+    }
+
+    const body = await req.json();
+    const imageBase64: string | undefined = body?.image;
+    const mimeType: string = body?.mimeType || "image/jpeg";
+
+    if (!imageBase64 || typeof imageBase64 !== "string") {
+      return NextResponse.json(
+        { error: "INVALID_INPUT", message: "ไม่พบข้อมูลรูปภาพ กรุณาลองใหม่อีกครั้ง" },
+        { status: 400 }
+      );
+    }
+
+    // ตัด prefix data:image/...;base64, ออกหากมีติดมา
+    const cleanBase64 = imageBase64.includes(",")
+      ? imageBase64.split(",")[1]
+      : imageBase64;
+
+    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+      apiKey
+    )}`;
+
+    const response = await fetch(geminiEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system_instruction: {
+          parts: [{ text: SYSTEM_PROMPT }],
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [
+              {
+                text: "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน และโซเดียม จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
+              },
+              {
+                inline_data: {
+                  mime_type: mimeType,
+                  data: cleanBase64,
+                },
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error("Gemini API error:", response.status, errText);
+      return NextResponse.json(
+        {
+          error: "GEMINI_ERROR",
+          message: "ไม่สามารถเชื่อมต่อ Gemini API ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง",
+        },
+        { status: 502 }
+      );
+    }
+
+    const result = await response.json();
+    const rawText: string | undefined =
+      result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    if (!rawText) {
+      return NextResponse.json(
+        {
+          error: "EMPTY_RESPONSE",
+          message: "AI ไม่สามารถวิเคราะห์รูปนี้ได้ กรุณาลองถ่ายรูปใหม่ให้ชัดเจนขึ้น",
+        },
+        { status: 422 }
+      );
+    }
+
+    // ล้าง markdown code fence เผื่อโมเดลใส่มา
+    const cleaned = rawText
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+
+    let parsed: Record<string, unknown>;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      console.error("Failed to parse Gemini JSON:", cleaned);
+      return NextResponse.json(
+        {
+          error: "INVALID_JSON",
+          message: "ผลลัพธ์จาก AI ไม่อยู่ในรูปแบบที่อ่านได้ กรุณาลองใหม่อีกครั้ง",
+        },
+        { status: 422 }
+      );
+    }
+
+    if (parsed.error === "NOT_FOOD") {
+      return NextResponse.json(
+        {
+          error: "NOT_FOOD",
+          message:
+            typeof parsed.message === "string"
+              ? parsed.message
+              : "ไม่พบอาหารในรูปภาพ กรุณาอัปโหลดรูปอาหารให้ชัดเจน",
+        },
+        { status: 422 }
+      );
+    }
+
+    return NextResponse.json({
+      name: typeof parsed.name === "string" ? parsed.name : "อาหารไม่ทราบชื่อ",
+      calories: Math.max(0, Math.round(Number(parsed.calories) || 0)),
+      protein: Math.max(0, Math.round((Number(parsed.protein) || 0) * 10) / 10),
+      sodium: Math.max(0, Math.round(Number(parsed.sodium) || 0)),
+      note:
+        typeof parsed.note === "string"
+          ? parsed.note
+          : "ค่าประมาณจาก AI สามารถแก้ไขตัวเลขก่อนบันทึกได้",
+    });
+  } catch (err) {
+    console.error("Analyze food route error:", err);
+    return NextResponse.json(
+      {
+        error: "SERVER_ERROR",
+        message: "เกิดข้อผิดพลาดในการวิเคราะห์รูปภาพ กรุณาลองใหม่อีกครั้ง",
+      },
+      { status: 500 }
+    );
+  }
+}
