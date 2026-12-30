@@ -68,47 +68,71 @@ export async function POST(req: NextRequest) {
       cleanBase64 = imageBase64.split(",")[1];
     }
 
-    const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+    const candidateModels = [
+      "gemini-3.8-flash",
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+    ];
 
-    const response = await fetch(geminiEndpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: SYSTEM_PROMPT }],
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน โซเดียม และน้ำตาล จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
+    const payload = JSON.stringify({
+      system_instruction: {
+        parts: [{ text: SYSTEM_PROMPT }],
+      },
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: "ช่วยวิเคราะห์สารอาหาร แคลอรี่ โปรตีน โซเดียม และน้ำตาล จากรูปอาหารนี้ และตอบกลับเป็น JSON เท่านั้น",
+            },
+            {
+              inline_data: {
+                mime_type: resolvedMimeType,
+                data: cleanBase64,
               },
-              {
-                inline_data: {
-                  mime_type: resolvedMimeType,
-                  data: cleanBase64,
-                },
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json",
+            },
+          ],
         },
-      }),
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: "application/json",
+      },
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("Gemini API error:", response.status, errText);
+    let response: Response | null = null;
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          signal: AbortSignal.timeout(12000),
+        });
+        if (res.ok) {
+          response = res;
+          break;
+        }
+        const errText = await res.text();
+        console.error(`Gemini API error (${model}):`, res.status, errText);
+        // ถ้าไม่ใช่ 404/429/503 ให้หยุดลองทันที
+        if (![404, 429, 503].includes(res.status)) {
+          response = res;
+          break;
+        }
+      } catch (e) {
+        console.error(`Gemini API timeout/error (${model}):`, e);
+      }
+    }
+
+    if (!response || !response.ok) {
       return NextResponse.json(
         {
           error: "GEMINI_ERROR",
-          message: "ไม่สามารถเชื่อมต่อ Gemini API ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง",
+          message: "ระบบ AI กำลังมีผู้ใช้งานหนาแน่นชั่วคราว กรุณากดลองใหม่อีกครั้งในอีกสักครู่ครับ",
         },
         { status: 502 }
       );
